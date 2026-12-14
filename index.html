@@ -55,6 +55,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0
 .tempo{border:0;background:var(--paars-licht);color:var(--paars);border-radius:18px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
 .leest{background:var(--cyaan-licht);border-radius:6px;box-shadow:0 0 0 4px var(--cyaan-licht)}
 .label-domein{display:inline-block;font-size:12px;font-weight:600;color:var(--paars);background:var(--paars-licht);border-radius:12px;padding:3px 10px;margin-bottom:10px}
+.label-domein.eindterm{background:var(--cyaan-licht, #DDFBFF);color:var(--paars);font-weight:700}
 .opdr-nr{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}
 .opdr-nr b{font-size:34px;font-weight:800;color:var(--roze);line-height:1}
 .opdr-nr span{font-size:13pt;font-weight:700;color:var(--paars)}
@@ -911,6 +912,19 @@ function puntenVan(s){ if (!s.opgelost) return 0; if ('toetsGoed' in s) return s
    WEERGAVE
    ========================================================= */
 const app = $('#app');
+/* ---------- eindtermen (syllabus centraal examen 2027, ook concept 2028) en conceptkerndoelen ----------
+   Per opdracht de meest precieze eindterm. De vragen in de oefentoets (id met T ervoor) krijgen de eindterm van de opdracht. */
+const E_TN = 'WI/K/5.4 · breuken: teller en noemer · kerndoel 10', E_BED = 'WI/K/5.4 · een deel van een bedrag berekenen · kerndoel 10',
+  E_DEEL = 'WI/K/5.4 · een breuk bij een deel van een figuur · kerndoel 10', E_KLEUR = 'WI/K/5.4 · een breuk laten zien in een figuur · kerndoel 10',
+  E_VGL = 'WI/K/5.4 · breuken vergelijken · kerndoel 10', E_SCHAAL = 'WI/K/5.3 · meten: een maatverdeling aflezen · kerndoel 10',
+  E_LIJN = 'WI/K/5.4 · decimale getallen op een getallenlijn · kerndoel 10', E_DEC = 'WI/K/5.4 · decimale getallen: tienden en honderdsten · kerndoel 10',
+  E_BD = 'WI/K/5.4 · een breuk als decimaal getal schrijven · kerndoel 10';
+const EINDTERM = {};
+[[E_TN, '2 3a 3b 12b 12c'], [E_BED, '1a 1b 4c 12d'], [E_DEEL, '4a 4b 6 7a 7b 7c 7d 8 9 10a 10c 12a 12e'], [E_KLEUR, '5a 5b 10b 10d 11 12f 12g'],
+ [E_VGL, '5c 12h'], [E_SCHAAL, '13a 13b 13c 14a 14b 19a 19b 19c 19d'], [E_LIJN, '15a 15b 15c'], [E_DEC, '16a 16b 20a 20b 20c'], [E_BD, '17a 17b 17c 18a 18b']]
+ .forEach(([e, ids]) => ids.split(' ').forEach(id => { EINDTERM[id] = e; }));
+function eindVan(it){ if (it.eind) return it.eind; return EINDTERM[String(it.id)] || EINDTERM[String(it.id).replace(/^T/, '')] || ''; }
+
 function render(){
   stopLezen();
   if (!S.gestart) return startScherm();
@@ -980,7 +994,7 @@ function toonVraag(it){
   $('#main').innerHTML = `
    <section class="links" id="links"></section>
    <section class="rechts">
-     <span class="label-domein">${esc(it.dom)}</span>
+     <span class="label-domein">${esc(it.dom)}</span>${eindVan(it) ? ` <span class="label-domein eindterm" title="Eindterm uit de syllabus centraal examen">${esc(eindVan(it))}</span>` : ''}
      <div class="opdr-nr"><b>${esc(it.nr)}</b><span>${esc(it.deel)}</span></div>
      ${leesKnoppen()}
      <div class="blok">${zinnen(ctx.intro)}</div>
